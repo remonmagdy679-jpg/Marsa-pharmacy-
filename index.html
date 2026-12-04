@@ -1003,7 +1003,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0
 <div class="remind" id="remind" hidden></div>
 <div class="zoom" id="zoom" hidden><button class="zx" id="zx" aria-label="قفل">✕</button><img id="zimg" alt=""><div class="zc" id="zc"></div></div>
 <div class="login" id="login" hidden></div>
-<div class="scanner" id="scanner" hidden><video id="scVid" playsinline webkit-playsinline autoplay muted></video><div id="scBox"></div><div id="scFile" hidden></div><div class="scframe"><i></i></div><div class="sctop"><button class="zx" id="scClose" aria-label="قفل">✕</button><b id="scTitle"></b><button class="zx" id="scTorch" aria-label="الفلاش" hidden>🔦</button></div><div class="scbot"><div class="seg scmode" id="scMode" hidden><button data-sm="sell">🧾 بيع</button><button data-sm="in">📦 استلام</button></div><p id="scHint">وجّه الكاميرا على الباركود أو الـ QR</p><div class="scbtns"><button class="btn" id="scPhoto">📸 صوّر الكود</button><button class="btn" id="scAI" hidden>🤖 ابحث بالصورة</button><button class="btn" id="scType">⌨️ اكتب الكود</button></div></div></div>
+<div class="scanner" id="scanner" hidden><video id="scVid" playsinline webkit-playsinline autoplay muted></video><div id="scBox"></div><div id="scFile" hidden></div><div class="scframe"><i></i></div><div class="sctop"><button class="zx" id="scClose" aria-label="قفل">✕</button><b id="scTitle"></b><button class="zx" id="scTorch" aria-label="الفلاش" hidden>🔦</button></div><div class="scbot"><div class="seg scmode" id="scMode" hidden><button data-sm="sell">🧾 بيع</button><button data-sm="in">📦 استلام</button></div><p id="scHint">وجّه الكاميرا على الباركود أو الـ QR</p><div class="scbtns"><button class="btn" id="scPhoto">📸 صوّر الكود</button><button class="btn" id="scAI" hidden>🤖 ابحث بالصورة</button><button class="btn" id="scType">⌨️ اكتب الكود</button><button class="btn" id="scName" type="button">🔎 دوّر بالاسم</button></div></div></div>
 <div id="modal"></div>
 <div class="calc" id="calc" hidden role="dialog" aria-label="الآلة الحاسبة"><div class="cpanel">
   <div class="ctop"><b>🧮 الآلة الحاسبة</b><button class="cx" data-c="hist" aria-label="السجل">🕘</button><button class="cx" data-c="close" aria-label="قفل">✕</button></div>
@@ -1032,7 +1032,7 @@ const FIREBASE_CONFIG = {
 };
 const SHOP_ID = 'drcorner-pharmacy-7c41';
 const SHOP_NAME = 'Dr. Corner';
-const APP_V = '30-11 تصميم جديد';
+const APP_V = '04-12 بحث بالاسم في الماسح';
 /* =========================================================================== */
 (function(){
 const TYPES={med:{name:'أدوية',icon:'💊'},cos:{name:'كوزماتكس',icon:'🧴'}};
@@ -3228,6 +3228,13 @@ async function openScanner(o){
   }catch(e){console.warn(e);$('scHint').textContent=/NotAllowed|Permission/i.test(String(e&&e.name||e))?'الكاميرا مقفولة — اسمح للكاميرا من الإعدادات، أو دوس «📸 صوّر الكود»':'الكاميرا المباشرة مش شغالة هنا — دوس «📸 صوّر الكود»'}
 }
 $('scClose').addEventListener('click',stopScanner);
+$('scName').addEventListener('click',()=>{const f=scItem,cb=scCb;stopScanner();
+  const list=q=>{const n=norm(q);const L=(n?S.items.filter(p=>norm(p.name+' '+(p.brand||'')).includes(n)):S.items).slice(0,40);
+    return L.length?L.map(p=>`<button class="row" style="width:100%;text-align:start;border:0;background:none" data-m="pk" data-id="${p.id}"><div class="kit"><b>${esc(p.name)}</b><div class="meta">${esc(p.brand||'')} · عندنا ${fmtQ(p,good(p))}</div></div></button>`).join(''):'<p class="empty">مفيش صنف بالاسم ده</p>'};
+  openSheet(`<h4>🔎 دوّر بالاسم</h4><input id="snq" placeholder="اكتب جزء من الاسم أو البراند" autocomplete="off"><div class="rows" id="snl" style="margin-top:10px;max-height:55vh;overflow:auto">${list('')}</div>`,(m,r,e)=>{
+    if(m!=='pk')return;const b=e,p=b&&S.items.find(x=>x.id===b.dataset.id);if(!p)return;closeSheet();
+    if(f)f(p);else if(cb)cb((p.codes||[])[0]||p.id,null)});
+  setTimeout(()=>{const q=$modal.querySelector('#snq');if(!q)return;q.focus();q.addEventListener('input',()=>{$modal.querySelector('#snl').innerHTML=list(q.value)})},50)});
 $('scAI').addEventListener('click',()=>{const f=scItem,nw=scNew;stopScanner();if(f)visualSearch(f,'لقيت الصنف بالصورة',nw)});
 $('scTorch').addEventListener('click',async e=>{try{const tr=scStream.getVideoTracks()[0];const on=!e.currentTarget.classList.contains('on');await tr.applyConstraints({advanced:[{torch:on}]});e.currentTarget.classList.toggle('on',on)}catch(x){}});
 $('scType').addEventListener('click',()=>{const cb=scCb;stopScanner();openSheet(`<h4>⌨️ اكتب الكود</h4><input id="mc" dir="ltr" inputmode="numeric" placeholder="الأرقام اللي تحت الباركود"><div class="actions"><button class="btn" data-cancel>إلغاء</button><button class="btn primary" data-m="ok">تمام</button></div>`,(m,r)=>{const v=r.querySelector('#mc').value.trim();if(!v)return;closeSheet();const {code,g}=codeOf(v);if(cb)cb(code,g)})});
