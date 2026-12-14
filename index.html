@@ -487,6 +487,7 @@ body.hasinv .wrap{padding-bottom:230px}
 #scBox #qr-shaded-region{display:none!important}
 .scframe{pointer-events:none;z-index:1}
 .sctop,.scbot{z-index:2}
+.scbig{display:flex;margin:0 auto 12px;width:min(86%,360px);min-height:60px;font-size:19px;font-weight:800;border-radius:16px;justify-content:center}
 .scbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .scmode{display:inline-flex;margin-bottom:10px;background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.3)}
 .scmode button{color:#fff;padding:6px 16px;font-size:14px}
@@ -1003,7 +1004,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0
 <div class="remind" id="remind" hidden></div>
 <div class="zoom" id="zoom" hidden><button class="zx" id="zx" aria-label="قفل">✕</button><img id="zimg" alt=""><div class="zc" id="zc"></div></div>
 <div class="login" id="login" hidden></div>
-<div class="scanner" id="scanner" hidden><video id="scVid" playsinline webkit-playsinline autoplay muted></video><div id="scBox"></div><div id="scFile" hidden></div><div class="scframe"><i></i></div><div class="sctop"><button class="zx" id="scClose" aria-label="قفل">✕</button><b id="scTitle"></b><button class="zx" id="scTorch" aria-label="الفلاش" hidden>🔦</button></div><div class="scbot"><div class="seg scmode" id="scMode" hidden><button data-sm="sell">🧾 بيع</button><button data-sm="in">📦 استلام</button></div><p id="scHint">وجّه الكاميرا على الباركود أو الـ QR</p><div class="scbtns"><button class="btn" id="scPhoto">📸 صوّر الكود</button><button class="btn" id="scAI" hidden>🤖 ابحث بالصورة</button><button class="btn" id="scType">⌨️ اكتب الكود</button><button class="btn" id="scName" type="button">🔎 دوّر بالاسم</button></div></div></div>
+<div class="scanner" id="scanner" hidden><video id="scVid" playsinline webkit-playsinline autoplay muted></video><div id="scBox"></div><div id="scFile" hidden></div><div class="scframe"><i></i></div><div class="sctop"><button class="zx" id="scClose" aria-label="قفل">✕</button><b id="scTitle"></b><button class="zx" id="scTorch" aria-label="الفلاش" hidden>🔦</button></div><div class="scbot"><div class="seg scmode" id="scMode" hidden><button data-sm="sell">🧾 بيع</button><button data-sm="in">📦 استلام</button></div><p id="scHint">وجّه الكاميرا على الباركود أو الـ QR</p><button class="btn primary scbig" id="scName" type="button">🔎 دوّر بالاسم</button><div class="scbtns"><button class="btn" id="scPhoto">📸 صوّر الكود</button><button class="btn" id="scAI" hidden>🤖 ابحث بالصورة</button><button class="btn" id="scType">⌨️ اكتب الكود</button></div></div></div>
 <div id="modal"></div>
 <div class="calc" id="calc" hidden role="dialog" aria-label="الآلة الحاسبة"><div class="cpanel">
   <div class="ctop"><b>🧮 الآلة الحاسبة</b><button class="cx" data-c="hist" aria-label="السجل">🕘</button><button class="cx" data-c="close" aria-label="قفل">✕</button></div>
@@ -1032,7 +1033,7 @@ const FIREBASE_CONFIG = {
 };
 const SHOP_ID = 'drcorner-pharmacy-7c41';
 const SHOP_NAME = 'Dr. Corner';
-const APP_V = '04-12 بحث بالاسم في الماسح';
+const APP_V = '14-12 تارجت + بحث بالاسم';
 /* =========================================================================== */
 (function(){
 const TYPES={med:{name:'أدوية',icon:'💊'},cos:{name:'كوزماتكس',icon:'🧴'}};
@@ -1166,10 +1167,12 @@ function vSales(){
   if(S.q&&raw.length)h+=`<div class="setbn">🔍 بتدوّر على «${esc(S.q)}» — ظاهر ${hk.size} فاتورة بس <button class="btn sm" data-act="clearq">✕ اعرض الكل</button></div>`;
   if(list.length){
     {const T={};let dp=0;(S.debts||[]).forEach(x=>(x.pays||[]).forEach(p=>{if(p.day===d){T[p.c]=(T[p.c]||0)+(+p.a||0);dp++}}));const TP={};invGroups(raw).forEach(g=>{const d=g.inv&&S.invs[g.inv];if(d&&(d.credit||d.staff))return;const pw=pWin(g),add=(c,v)=>{T[c]=(T[c]||0)+v;if(pw)TP[c]=(TP[c]||0)+v};if(d&&d.pay)Object.entries(d.pay).forEach(([c,v])=>add(c,+v||0));else if(g.cur){const v=g.inv?invTotalOf(g):lineSum(g.lines);if(v>0)add(g.cur,v)}});
+      if(isOwner()){const TT={};invGroups(raw).forEach(g=>{if(g.by!==me()&&!tgtHas(g.k))return;const dd=g.inv&&S.invs[g.inv];if(dd&&dd.staff)return;if(dd&&dd.pay)Object.entries(dd.pay).forEach(([c,v])=>TT[c]=(TT[c]||0)+(+v||0));else if(g.cur){const v=g.inv?invTotalOf(g):lineSum(g.lines);if(v>0)TT[g.cur]=(TT[g.cur]||0)+v}});
+        const kt=PCUR.filter(c=>TT[c]>0);h+=`<div class="daycash"><span>🎯 تارجتي ${isT?'النهارده':''}:</span>${kt.length?kt.map(c=>`<b>${fmtPx(Math.round(TT[c]*100)/100,c)}</b>`).join(''):'<small>لسه مفيش</small>'}<small>(بيعي + اللي ضفته)</small></div>`}
       const ks=PCUR.filter(c=>T[c]>0);if(ks.length&&!hideS)h+=`<div class="daycash"><span>💰 اتحصّل ${isT?'النهارده':'اليوم ده'}:</span>${ks.map(c=>`<b>${fmtPx(Math.round(T[c]*100)/100,c)}</b>`).join('')}${dp?'<small>(فيها دفعات آجل)</small>':''}${S.member&&S.member.owner?eurLine(T,TP,d):''}</div>`}
     h+=`<div class="chips"><button class="chip" data-act="smode2" data-k="inv" aria-pressed="${mode==='inv'}">🧾 بالفواتير</button><button class="chip" data-act="smode2" data-k="item" aria-pressed="${mode==='item'}">📦 حسب الصنف</button></div>
       ${hideS?'<p class="hint">🙈 ظاهر ليك فواتيرك إنت بس</p>':'<div class="toolbar"><button class="btn" data-act="rep-sales" data-k="copy">نسخ</button><button class="btn" data-act="rep-sales" data-k="pdf">PDF</button><button class="btn" data-act="rep-sales" data-k="wa">واتساب</button></div>'}`;
-    if(mode==='inv')h+=invGroups(list).map(g=>`<section class="invc"><header><b>${g.inv?'🧾 فاتورة #'+(g.no||''):'🛒 بيعة'}</b><span>🕒 ${fmtTime(g.t)}</span><span>👤 ${esc(g.by||'—')}</span>${g.inv&&S.invs[g.inv]&&S.invs[g.inv].staff?'<span class="cu stf">👔 بيع لاستيف</span>':g.cur?`<span class="cu">${g.cur==='VISA'?'💳 فيزا':CUR[g.cur].s+' '+CUR[g.cur].l}</span>`:''}${g.inv&&S.invs[g.inv]&&S.invs[g.inv].edited&&S.invs[g.inv].edited.full?'<span class="cu">✏️ اتعدلت</span>':''}${g.inv?`<button class="icon" data-act="inv-menu" data-inv="${g.inv}" aria-label="تعديل أو إلغاء الفاتورة">⋯</button>`:''}</header>${g.inv&&g.lines.some(s=>s.price>0)?`<button class="itot" data-act="inv-total" data-inv="${g.inv}"><span>الإجمالي${S.invs[g.inv]&&S.invs[g.inv].total!=null&&+S.invs[g.inv].total!==lineSum(g.lines)?' (بعد التعديل)':''}</span><b>${fmtPx(invTotalOf(g),g.cur)}</b><i>✏️</i></button>`:''}${(()=>{const ids=[...new Set(g.lines.map(s=>s.id))].filter(id=>isShort(S.items.find(i=>i.id===id)||{}));return ids.length>1?`<button class="shqall" data-act="sh-ids" data-ids="${ids.join(',')}">⚠️ ${ids.length} صنف في الفاتورة دي ناقصين — 📤 ابعتهم للمدير مرة واحدة</button>`:''})()}${g.inv&&S.invs[g.inv]&&S.invs[g.inv].credit?`<div class="gst rd">📒 آجل على ${esc(S.invs[g.inv].credit.name)}${(()=>{const d=(S.debts||[]).find(x=>x.inv===g.inv);return d?(dLeft(d)?' — لسه ما دفعش':' — ✓ دفع'):''})()}</div>`:''}${g.inv&&S.invs[g.inv]&&S.invs[g.inv].pay?`<div class="gst">💰 اتدفع: <b>${payTxt(S.invs[g.inv].pay)}</b></div>`:''}${g.guest?`<div class="gst">👤 ${esc(g.guest)}</div>`:''}
+    if(mode==='inv')h+=invGroups(list).map(g=>`<section class="invc"><header><b>${g.inv?'🧾 فاتورة #'+(g.no||''):'🛒 بيعة'}</b><span>🕒 ${fmtTime(g.t)}</span><span>👤 ${esc(g.by||'—')}</span>${g.inv&&S.invs[g.inv]&&S.invs[g.inv].staff?'<span class="cu stf">👔 بيع لاستيف</span>':g.cur?`<span class="cu">${g.cur==='VISA'?'💳 فيزا':CUR[g.cur].s+' '+CUR[g.cur].l}</span>`:''}${g.inv&&S.invs[g.inv]&&S.invs[g.inv].edited&&S.invs[g.inv].edited.full?'<span class="cu">✏️ اتعدلت</span>':''}${isOwner()&&g.by!==me()?`<button class="btn sm${tgtHas(g.k)?' primary':''}" data-act="tgt" data-k="${g.k}">🎯 ${tgtHas(g.k)?'في تارجتي':'ضيف لتارجتي'}</button>`:''}${g.inv?`<button class="icon" data-act="inv-menu" data-inv="${g.inv}" aria-label="تعديل أو إلغاء الفاتورة">⋯</button>`:''}</header>${g.inv&&g.lines.some(s=>s.price>0)?`<button class="itot" data-act="inv-total" data-inv="${g.inv}"><span>الإجمالي${S.invs[g.inv]&&S.invs[g.inv].total!=null&&+S.invs[g.inv].total!==lineSum(g.lines)?' (بعد التعديل)':''}</span><b>${fmtPx(invTotalOf(g),g.cur)}</b><i>✏️</i></button>`:''}${(()=>{const ids=[...new Set(g.lines.map(s=>s.id))].filter(id=>isShort(S.items.find(i=>i.id===id)||{}));return ids.length>1?`<button class="shqall" data-act="sh-ids" data-ids="${ids.join(',')}">⚠️ ${ids.length} صنف في الفاتورة دي ناقصين — 📤 ابعتهم للمدير مرة واحدة</button>`:''})()}${g.inv&&S.invs[g.inv]&&S.invs[g.inv].credit?`<div class="gst rd">📒 آجل على ${esc(S.invs[g.inv].credit.name)}${(()=>{const d=(S.debts||[]).find(x=>x.inv===g.inv);return d?(dLeft(d)?' — لسه ما دفعش':' — ✓ دفع'):''})()}</div>`:''}${g.inv&&S.invs[g.inv]&&S.invs[g.inv].pay?`<div class="gst">💰 اتدفع: <b>${payTxt(S.invs[g.inv].pay)}</b></div>`:''}${g.guest?`<div class="gst">👤 ${esc(g.guest)}</div>`:''}
       ${g.lines.map(s=>`<div class="row slim${S.q&&matchQ(s.name)?' qhit':''}">${ico(S.items.find(i=>i.id===s.id)||{type:s.type})}<div class="kit"><b>${esc(s.name)}</b>${(()=>{const it=S.items.find(i=>i.id===s.id);return shBadge(it)})()}<div class="meta">${Object.keys(s.alloc||{}).filter(k=>k!=='x').map(k=>`<span>⏳ ${bkShort(k)}${s.alloc[k]>1?' ×'+s.alloc[k]:''}</span>`).join('')}${s.short?`<span class="rd">${s.short} مكانوش في المخزن</span>`:''}</div></div><div class="ipx"><span class="q">× ${s.qty}${s.unit==="strip"?" شريط":(spb(S.items.find(i=>i.id===s.id))>1?" علبة":"")}</span><b>${fmtPx(s.price,s.cur)}</b><small>${s.price?(s.unit==='strip'?'للشريط':spb(S.items.find(i=>i.id===s.id))>1?'للعلبة':'للقطعة'):''}</small></div><button class="icon" data-act="undo-sale" data-sid="${s.sid}" aria-label="إلغاء الصنف ده">↶</button></div>`).join('')}</section>`).join('');
     else{const agg=aggSales(list);h+=`<div class="rows">${agg.map(a=>`<div class="row">${ico(S.items.find(i=>i.id===a.id)||{type:a.type})}<div class="kit"><b>${esc(a.name)}</b>${Object.keys(a.d).length?`<div class="bts">${dChips(a.d)}</div>`:''}</div><span class="qty">${fmtQs(S.items.find(i=>i.id===a.id),a.qty)}</span><button class="icon" data-act="undo-sale" data-sid="${a.last.sid}" aria-label="تراجع عن آخر تسجيل">↶</button></div>`).join('')}</div>`}
     h+=`<p class="hint">↶ بيلغي الصنف ده بس، و⋯ بيلغي الفاتورة كلها — والكمية بترجع للمخزن.</p>`;
@@ -3229,7 +3232,7 @@ async function openScanner(o){
 }
 $('scClose').addEventListener('click',stopScanner);
 $('scName').addEventListener('click',()=>{const f=scItem,cb=scCb;stopScanner();
-  const list=q=>{const n=norm(q);const L=(n?S.items.filter(p=>norm(p.name+' '+(p.brand||'')).includes(n)):S.items).slice(0,40);
+  const fq={};S.sales.forEach(x=>{fq[x.id]=(fq[x.id]||0)+1});const list=q=>{const n=norm(q);const L=(n?S.items.filter(p=>norm(p.name+' '+(p.brand||'')).includes(n)):S.items.slice()).sort((a,b)=>(fq[b.id]||0)-(fq[a.id]||0)).slice(0,40);
     return L.length?L.map(p=>`<button class="row" style="width:100%;text-align:start;border:0;background:none" data-m="pk" data-id="${p.id}"><div class="kit"><b>${esc(p.name)}</b><div class="meta">${esc(p.brand||'')} · عندنا ${fmtQ(p,good(p))}</div></div></button>`).join(''):'<p class="empty">مفيش صنف بالاسم ده</p>'};
   openSheet(`<h4>🔎 دوّر بالاسم</h4><input id="snq" placeholder="اكتب جزء من الاسم أو البراند" autocomplete="off"><div class="rows" id="snl" style="margin-top:10px;max-height:55vh;overflow:auto">${list('')}</div>`,(m,r,e)=>{
     if(m!=='pk')return;const b=e,p=b&&S.items.find(x=>x.id===b.dataset.id);if(!p)return;closeSheet();
@@ -4010,6 +4013,7 @@ const FEATURES={
   info:{l:'📋 معلومات المنتج',d:'المشاكل اللي بيحلها، الجرعة ومدة الاستخدام، وسعره في أوروبا',def:'owner'},
 };
 const isOwner=()=>!!(S.member&&S.member.owner);
+const tgtGet=()=>{try{return JSON.parse(LS.get('drc.tgt')||'[]')}catch(e){return []}},tgtHas=k=>tgtGet().includes(k);
 /* تصدير الأصناف لملف Excel (CSV) */
 async function exportItems(t){const L=S.items.filter(p=>tOf(p)===t).sort(byName);if(!L.length){toast('مفيش أصناف');return}
   const cl=k=>{const c=CATS.find(x=>x[0]===k);return c?c[2]:''},q=v=>{v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -4393,6 +4397,7 @@ $app.addEventListener('click',e=>{
   else if(act==='import')importData();
   else if(act==='backups')backupsSheet();
   else if(act==='purge-old'&&isOwner())purgeOld();
+  else if(act==='tgt'&&isOwner()){const k=b.dataset.k,a=tgtGet(),i=a.indexOf(k);if(i<0)a.push(k);else a.splice(i,1);LS.set('drc.tgt',JSON.stringify(a.slice(-800)));render()}
   else if(act==='exp-items'&&isOwner())exportItems(S.type==='cos'?'cos':'med');
   else if(act==='trash')trashSheet();
   else if(act==='note-new')noteSheet();
